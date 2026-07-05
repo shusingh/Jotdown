@@ -1,0 +1,29 @@
+{
+  "name": "jotdown-editor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds the vendored CodeMirror 6 editor bundle for Jotdown (Sources/Resources/editor.js)",
+  "scripts": {
+    "build": "esbuild src/editor.js --bundle --format=iife --global-name=JotdownEditor --minify --outfile=../Sources/Resources/editor.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@codemirror/commands": "6.10.4",
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-html": "6.4.11",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-json": "6.0.2",
+    "@codemirror/lang-markdown": "6.5.0",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/language": "6.12.4",
+    "@codemirror/legacy-modes": "6.5.3",
+    "@codemirror/state": "6.7.1",
+    "@codemirror/view": "6.43.5",
+    "@lezer/highlight": "1.2.3",
+    "@lezer/markdown": "1.6.4",
+    "esbuild": "0.28.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1"
+  }
+}

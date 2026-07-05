@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root { --bar-h: 26px; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    background: transparent;
+  }
+  #sticky {
+    height: 100%; display: flex; flex-direction: column;
+    border-radius: 2px;
+  }
+
+  #bar {
+    height: var(--bar-h); flex: 0 0 auto;
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 8px; cursor: grab; user-select: none; -webkit-user-select: none;
+    background: rgba(0,0,0,.07);
+  }
+  #bar:active { cursor: grabbing; }
+  #bar .close, #bar .collapse {
+    width: 11px; height: 11px; border-radius: 50%; border: none; cursor: pointer;
+    padding: 0; opacity: 0; transition: opacity .12s;
+  }
+  #sticky:hover #bar .close, #sticky:hover #bar .collapse,
+  #sticky:hover #bar .palette { opacity: 1; }
+  #bar .close { background: #d95d51; }
+  #bar .collapse { background: #dfa73f; }
+  #bar .title {
+    flex: 1; text-align: center; font-size: 11px; font-weight: 600;
+    color: rgba(59,56,47,.5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    pointer-events: none;
+  }
+  #bar .palette { display: flex; gap: 4px; opacity: 0; transition: opacity .12s; }
+  #bar .palette span {
+    width: 11px; height: 11px; border-radius: 50%; cursor: pointer;
+    border: 1px solid rgba(0,0,0,.18); display: inline-block;
+  }
+  /* pin: hover-revealed like the rest, but stays visible while pinned */
+  #bar .pin {
+    border: none; background: transparent; cursor: pointer; padding: 0 2px;
+    font-size: 12px; line-height: 1; opacity: 0; transition: opacity .12s;
+    filter: grayscale(1) opacity(.5);
+  }
+  #sticky:hover #bar .pin { opacity: 1; }
+  #bar .pin.pinned { opacity: 1; filter: none; }
+
+  #toolbar {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 2px;
+    padding: 3px 6px; border-bottom: 1px solid rgba(0,0,0,.08);
+    background: rgba(255,255,255,.22);
+    max-height: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; opacity: 0;
+    transition: max-height .15s, opacity .15s, padding .15s;
+  }
+  #sticky:hover #toolbar {
+    max-height: 30px; padding-top: 3px; padding-bottom: 3px; opacity: 1;
+  }
+  #toolbar button {
+    border: none; background: transparent; cursor: pointer;
+    font-size: 11.5px; line-height: 1; color: rgba(0,0,0,.6);
+    padding: 4px 6px; border-radius: 4px; font-family: inherit;
+  }
+  #toolbar button:hover { background: rgba(0,0,0,.09); color: rgba(0,0,0,.85); }
+  #toolbar button b { font-weight: 800; }
+  #toolbar button i { font-style: italic; font-family: Georgia, serif; }
+  #toolbar button.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  #toolbar .sep { width: 1px; height: 14px; background: rgba(0,0,0,.15); margin: 0 3px; }
+
+  #body { flex: 1; overflow: hidden; cursor: text; }
+  #body .cm-editor { height: 100%; }
+
+  /* colors, the "Linen" palette: soft paper pastels, barely-there tints on
+     warm off-whites. Stored color names are unchanged (yellow = cream, blue =
+     mist, green = sage, pink = blush, gray = stone) so existing notes keep
+     their color; lavender is a later addition. */
+  #sticky.c-yellow { background: linear-gradient(180deg,#faf6ec,#f2ebda); }
+  #sticky.c-yellow #bar { background: rgba(160,140,90,.12); }
+  #sticky.c-blue   { background: linear-gradient(180deg,#eff4f8,#e3ebf1); }
+  #sticky.c-blue #bar { background: rgba(70,110,150,.10); }
+  #sticky.c-green  { background: linear-gradient(180deg,#f0f4ea,#e3ebd9); }
+  #sticky.c-green #bar { background: rgba(90,130,70,.10); }
+  #sticky.c-pink   { background: linear-gradient(180deg,#f9f1f0,#f1e3e2); }
+  #sticky.c-pink #bar { background: rgba(180,100,110,.09); }
+  #sticky.c-lavender { background: linear-gradient(180deg,#f3f0f8,#e8e4f1); }
+  #sticky.c-lavender #bar { background: rgba(110,90,160,.09); }
+  #sticky.c-gray   { background: linear-gradient(180deg,#f3f3f1,#e7e7e4); }
+  #sticky.c-gray #bar { background: rgba(0,0,0,.07); }
+  .p-yellow { background:#f2ebda; } .p-blue { background:#e3ebf1; } .p-green { background:#e3ebd9; }
+  .p-pink { background:#f1e3e2; } .p-lavender { background:#e8e4f1; } .p-gray { background:#e7e7e4; }
+  /* the near-white dots need a touch more edge to read as buttons */
+  #bar .palette span { border-color: rgba(0,0,0,.26); }
+</style>
+</head>
+<body>
+<div id="sticky" class="c-yellow">
+  <div id="bar">
+    <button class="close" title="Delete note"></button>
+    <button class="collapse" title="Collapse"></button>
+    <div class="title"></div>
+    <button class="pin" title="Pin above other windows">📌</button>
+    <div class="palette">
+      <span data-c="yellow" class="p-yellow"></span>
+      <span data-c="blue" class="p-blue"></span>
+      <span data-c="green" class="p-green"></span>
+      <span data-c="pink" class="p-pink"></span>
+      <span data-c="lavender" class="p-lavender"></span>
+      <span data-c="gray" class="p-gray"></span>
+    </div>
+  </div>
+  <div id="toolbar">
+    <button data-cmd="h" title="Heading (cycles H1→H2→H3→off)">H</button>
+    <div class="sep"></div>
+    <button data-cmd="bold" title="Bold"><b>B</b></button>
+    <button data-cmd="italic" title="Italic"><i>I</i></button>
+    <button data-cmd="code" title="Inline code" class="mono">&lt;/&gt;</button>
+    <button data-cmd="codeblock" title="Code block" class="mono">{&nbsp;}</button>
+    <div class="sep"></div>
+    <button data-cmd="task" title="Checkbox">☑</button>
+    <button data-cmd="bullet" title="Bullet list">•</button>
+    <button data-cmd="quote" title="Quote">❝</button>
+    <div class="sep"></div>
+    <button data-cmd="hr" title="Divider line">—</button>
+    <button data-cmd="link" title="Link">🔗</button>
+  </div>
+  <div id="body"></div>
+</div>
+
+<script src="editor.js"></script>
+<script>
+/* ---------- Swift bridge ---------- */
+function send(msg) {
+  window.webkit?.messageHandlers?.bridge?.postMessage(msg);
+}
+
+const stickyEl = document.getElementById("sticky");
+const body = document.getElementById("body");
+const COLORS = ["yellow","blue","green","pink","lavender","gray"];
+
+/* ---------- editor (CodeMirror 6, vendored in editor.js) ---------- */
+const editor = JotdownEditor.createEditor({
+  parent: body,
+  doc: "",
+  onChange(text) {
+    send({ type: "text", value: text });
+    syncTitle(text);
+  },
+  onOpenURL(url) {
+    send({ type: "openURL", value: url });
+  },
+});
+
+/* ---------- title ---------- */
+function syncTitle(text) {
+  const first = (text || editor.getDoc()).split("\n", 1)[0] || "";
+  const t = first.replace(/^#+\s*/, "").trim();
+  document.querySelector("#bar .title").textContent = t || "Note";
+}
+
+/* ---------- toolbar ---------- */
+document.querySelectorAll("#toolbar button").forEach(btn => {
+  btn.addEventListener("mousedown", (e) => {
+    e.preventDefault(); // keep editor focus/selection
+    editor.applyCmd(btn.dataset.cmd);
+  });
+});
+
+/* ---------- palette, bar buttons ---------- */
+document.querySelectorAll("#bar .palette span").forEach(sw => {
+  sw.addEventListener("mousedown", (e) => {
+    e.stopPropagation();
+    COLORS.forEach(c => stickyEl.classList.remove("c-" + c));
+    stickyEl.classList.add("c-" + sw.dataset.c);
+    send({ type: "color", value: sw.dataset.c });
+  });
+});
+document.querySelector("#bar .close").addEventListener("mousedown", (e) => {
+  e.stopPropagation();
+  send({ type: "close" });
+});
+document.querySelector("#bar .collapse").addEventListener("mousedown", (e) => {
+  e.stopPropagation();
+  send({ type: "collapse" });
+});
+const pinBtn = document.querySelector("#bar .pin");
+pinBtn.addEventListener("mousedown", (e) => {
+  e.stopPropagation();
+  pinBtn.classList.toggle("pinned");
+  pinBtn.title = pinBtn.classList.contains("pinned")
+    ? "Unpin (return to normal window behavior)"
+    : "Pin above other windows";
+  send({ type: "pin" });
+});
+
+/* ---------- drag: report deltas to Swift, which moves the NSWindow ---------- */
+const bar = document.getElementById("bar");
+bar.addEventListener("mousedown", (e) => {
+  if (e.target.tagName === "BUTTON" || e.target.dataset.c) return;
+  let lx = e.screenX, ly = e.screenY;
+  const move = ev => {
+    send({ type: "dragBar", dx: ev.screenX - lx, dy: ev.screenY - ly });
+    lx = ev.screenX; ly = ev.screenY;
+  };
+  const up = () => { removeEventListener("mousemove", move); removeEventListener("mouseup", up); };
+  addEventListener("mousemove", move); addEventListener("mouseup", up);
+});
+
+/* Empty-space clicks below the last line (single click leaves edit mode,
+   double click appends a fresh line, any click edits a blank note) are
+   handled inside the editor itself, see createEditor in editor/src/editor.js. */
+
+/* ---------- load from Swift ---------- */
+window.loadNote = function (note) {
+  COLORS.forEach(c => stickyEl.classList.remove("c-" + c));
+  stickyEl.classList.add("c-" + (note.color || "yellow"));
+  pinBtn.classList.toggle("pinned", !!note.pinned);
+  pinBtn.title = note.pinned
+    ? "Unpin (return to normal window behavior)"
+    : "Pin above other windows";
+  editor.setDoc(note.text || "");
+  syncTitle(note.text || "");
+};
+
+send({ type: "ready" });
+</script>
+</body>
+</html>

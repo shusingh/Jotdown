@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- sticky face: light top, classic sticky yellow below -->
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdf6a3"/>
+      <stop offset="1" stop-color="#f6ec7d"/>
+    </linearGradient>
+    <!-- folded corner underside: darker, in shadow -->
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8dc62"/>
+      <stop offset="1" stop-color="#cdbf45"/>
+    </linearGradient>
+    <filter id="drop" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="22" stdDeviation="28" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <!-- sticky note body, slight tilt, folded bottom-right corner -->
+  <g transform="rotate(-3 512 512)" filter="url(#drop)">
+    <path d="M 172 128
+             Q 162 128 162 138
+             L 162 886
+             Q 162 896 172 896
+             L 668 896
+             L 862 702
+             L 862 138
+             Q 862 128 852 128
+             Z"
+          fill="url(#face)"/>
+    <!-- fold underside -->
+    <path d="M 668 896 L 668 712 Q 668 702 678 702 L 862 702 Z"
+          fill="url(#fold)"/>
+    <!-- soft crease line above the fold -->
+    <path d="M 668 896 L 862 702" stroke="#b5a63a" stroke-width="6" stroke-linecap="round" opacity=".5"/>
+
+    <!-- markdown mark: M with a down arrow, warm dark brown -->
+    <g fill="#4a4228">
+      <!-- M -->
+      <path d="M 238 668 L 238 356 L 332 356 L 418 520 L 504 356 L 598 356 L 598 668 L 510 668 L 510 494 L 432 638 L 404 638 L 326 494 L 326 668 Z"/>
+      <!-- down arrow -->
+      <path d="M 690 356 L 774 356 L 774 512 L 830 512 L 732 656 L 634 512 L 690 512 Z"/>
+    </g>
+  </g>
+</svg>

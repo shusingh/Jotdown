@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Jotdown, color theme mocks</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 48px 80px;
+    background: #eceae6;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    color: #33312c;
+  }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .sub { color: #7a766e; font-size: 13px; margin: 0 0 36px; }
+
+  .theme { margin-bottom: 56px; }
+  .theme-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+  .theme-head h2 { font-size: 17px; margin: 0; }
+  .rec {
+    font-size: 11px; font-weight: 700; letter-spacing: .03em;
+    background: #2f5d3a; color: #fff; border-radius: 10px; padding: 3px 9px;
+  }
+  .theme-desc { color: #7a766e; font-size: 12.5px; margin: 0 0 16px; }
+
+  .row { display: flex; gap: 18px; flex-wrap: wrap; }
+
+  /* ---- the mock sticky ---- */
+  .note {
+    width: 252px; border-radius: 3px; overflow: hidden;
+    box-shadow: 0 4px 14px rgba(40,36,28,.16), 0 1px 3px rgba(40,36,28,.10);
+    display: flex; flex-direction: column;
+  }
+  .bar {
+    height: 24px; display: flex; align-items: center; gap: 5px; padding: 0 8px;
+    font-size: 10.5px; font-weight: 600;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot.r { background: #d95d51; } .dot.y { background: #dfa73f; }
+  .bar .t { flex: 1; text-align: center; opacity: .55; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bar .pin { font-size: 10px; filter: grayscale(1) opacity(.45); }
+  .body { padding: 9px 11px 13px; font-size: 12px; line-height: 1.5; }
+  .body h3 { margin: 0 0 3px; font-size: 15.5px; }
+  .body p { margin: 0 0 6px; }
+  .body code {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px;
+    background: rgba(0,0,0,.07); border-radius: 3px; padding: 0 3px;
+  }
+  .task { display: flex; gap: 6px; align-items: baseline; margin: 1px 0; }
+  .task input { margin: 0; transform: translateY(1.5px); }
+  .task.done { text-decoration: line-through; opacity: .5; }
+  .codeblock {
+    margin-top: 7px; padding: 5px 8px; border-radius: 2px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px;
+    background: rgba(0,0,0,.06); line-height: 1.5; position: relative;
+  }
+  .codeblock .lang { position: absolute; top: 3px; right: 6px; font-size: 8px; opacity: .4; }
+  .kw { color: #a626a4; } .str { color: #50681c; } .num { color: #b25e09; }
+
+  .swatch-name { text-align: center; font-size: 11px; color: #8a867d; margin-top: 6px; }
+  .cell { display: flex; flex-direction: column; }
+</style>
+</head>
+<body>
+
+<h1>Jotdown, new color themes</h1>
+<p class="sub">Same note chrome, five palette directions. Every note shows real content, judge readability, not just the swatch. Ink (text) color is tuned per theme.</p>
+
+<!-- ============================================================ -->
+<div class="theme">
+  <div class="theme-head">
+    <h2>A · Linen</h2><span class="rec">★ Recommended</span>
+  </div>
+  <p class="theme-desc">Soft paper pastels, barely-there tints on warm off-whites. Quietest of the set; the hues whisper which note is which without ever competing with your text. Why it's my pick: it reads like good stationery, works at any size, and makes the markdown (checkboxes, code, links) the visual star.</p>
+  <div class="row" id="theme-a"></div>
+</div>
+
+<!-- ============================================================ -->
+<div class="theme">
+  <div class="theme-head"><h2>B · Dawn</h2></div>
+  <p class="theme-desc">A touch more chroma than Linen, creamy butter, morning sky, mint. Still gentle, but the colors are unmistakable at a glance across a full desktop.</p>
+  <div class="row" id="theme-b"></div>
+</div>
+
+<!-- ============================================================ -->
+<div class="theme">
+  <div class="theme-head"><h2>C · Dusk</h2></div>
+  <p class="theme-desc">Muted and slightly deeper, dusty sand, harbor blue, moss. Calm and grown-up; the most distinctive personality, at the cost of a little brightness.</p>
+  <div class="row" id="theme-c"></div>
+</div>
+
+<!-- ============================================================ -->
+<div class="theme">
+  <div class="theme-head"><h2>D · Sea Glass</h2></div>
+  <p class="theme-desc">Cool-leaning frosted tints, like beach glass. Very low saturation with a cool cast throughout, soothing if your desktop leans dark or blue.</p>
+  <div class="row" id="theme-d"></div>
+</div>
+
+<!-- ============================================================ -->
+<div class="theme">
+  <div class="theme-head"><h2>E · Current (Stickies-classic, for comparison)</h2></div>
+  <p class="theme-desc">What ships today, the saturated Apple Stickies heritage palette.</p>
+  <div class="row" id="theme-e"></div>
+</div>
+
+<script>
+// Each theme: list of {name, top, bottom, bar, ink, accent}
+const THEMES = {
+  "theme-a": { ink: "#3b382f", accent: "#5a7d4a", colors: [
+    {name: "cream",    top: "#FAF6EC", bot: "#F2EBDA", bar: "rgba(160,140,90,.12)"},
+    {name: "mist",     top: "#EFF4F8", bot: "#E3EBF1", bar: "rgba(70,110,150,.10)"},
+    {name: "sage",     top: "#F0F4EA", bot: "#E3EBD9", bar: "rgba(90,130,70,.10)"},
+    {name: "blush",    top: "#F9F1F0", bot: "#F1E3E2", bar: "rgba(180,100,110,.09)"},
+    {name: "lavender", top: "#F3F0F8", bot: "#E8E4F1", bar: "rgba(110,90,160,.09)"},
+    {name: "stone",    top: "#F3F3F1", bot: "#E7E7E4", bar: "rgba(0,0,0,.07)"},
+  ]},
+  "theme-b": { ink: "#3a3a30", accent: "#4f7d52", colors: [
+    {name: "butter", top: "#FCF5DC", bot: "#F6EBC2", bar: "rgba(170,140,40,.12)"},
+    {name: "sky",    top: "#E7F1FA", bot: "#D6E6F3", bar: "rgba(60,110,160,.10)"},
+    {name: "mint",   top: "#E8F4E6", bot: "#D6EAD3", bar: "rgba(70,130,80,.10)"},
+    {name: "peach",  top: "#FBEFE5", bot: "#F5E0CD", bar: "rgba(190,110,60,.10)"},
+    {name: "lilac",  top: "#F1EBF8", bot: "#E4DAF0", bar: "rgba(120,90,170,.09)"},
+    {name: "pebble", top: "#F1F1EF", bot: "#E4E4E0", bar: "rgba(0,0,0,.08)"},
+  ]},
+  "theme-c": { ink: "#38342b", accent: "#5d7a45", colors: [
+    {name: "sand",     top: "#EFE7D3", bot: "#E3D6BA", bar: "rgba(140,110,50,.13)"},
+    {name: "harbor",   top: "#DDE7EC", bot: "#CBD9E1", bar: "rgba(50,90,120,.12)"},
+    {name: "moss",     top: "#E2EAD9", bot: "#D0DEC3", bar: "rgba(80,110,50,.12)"},
+    {name: "clay",     top: "#F0E1D9", bot: "#E4CEC2", bar: "rgba(160,90,60,.11)"},
+    {name: "heather",  top: "#E6E1ED", bot: "#D6CEE2", bar: "rgba(100,80,150,.11)"},
+    {name: "graphite", top: "#E6E6E5", bot: "#D6D6D5", bar: "rgba(0,0,0,.10)"},
+  ]},
+  "theme-d": { ink: "#333a3a", accent: "#3f7d70", colors: [
+    {name: "foam",   top: "#F1F6F4", bot: "#E3EDE9", bar: "rgba(60,120,105,.10)"},
+    {name: "tide",   top: "#EAF2F6", bot: "#DBE8EF", bar: "rgba(50,105,135,.10)"},
+    {name: "kelp",   top: "#EDF3EC", bot: "#DEEADC", bar: "rgba(70,120,75,.10)"},
+    {name: "coral",  top: "#F7F0EE", bot: "#EFE1DD", bar: "rgba(175,105,90,.09)"},
+    {name: "shell",  top: "#F4F1F6", bot: "#E9E4EE", bar: "rgba(115,95,155,.09)"},
+    {name: "slate",  top: "#F0F1F2", bot: "#E2E4E6", bar: "rgba(40,55,70,.09)"},
+  ]},
+  "theme-e": { ink: "#2a2a20", accent: "#5a7d2a", colors: [
+    {name: "yellow", top: "#fdf6a3", bot: "#f8ee86", bar: "rgba(190,170,0,.16)"},
+    {name: "blue",   top: "#cfe6fb", bot: "#b9d9f7", bar: "rgba(30,90,160,.13)"},
+    {name: "green",  top: "#d7f2c0", bot: "#c6ebaa", bar: "rgba(60,130,30,.13)"},
+    {name: "pink",   top: "#fbd7e2", bot: "#f7c2d3", bar: "rgba(180,40,90,.12)"},
+    {name: "gray",   top: "#ececec", bot: "#dedede", bar: "rgba(0,0,0,.10)"},
+  ]},
+};
+
+function noteHTML(ink, accent) {
+  return `
+    <div class="bar"><span class="dot r"></span><span class="dot y"></span>
+      <span class="t">Groceries &amp; errands</span><span class="pin">📌</span></div>
+    <div class="body" style="color:${ink}">
+      <h3>Groceries &amp; errands</h3>
+      <p>Pick up before <b>Saturday</b>, check the <code>pantry</code> list first.</p>
+      <div class="task"><input type="checkbox" style="accent-color:${accent}"> oat milk</div>
+      <div class="task done"><input type="checkbox" checked style="accent-color:${accent}"> coffee beans</div>
+      <div class="task"><input type="checkbox" style="accent-color:${accent}"> drop off package</div>
+      <div class="codeblock"><span class="lang">js</span><span class="kw">const</span> list = [<span class="str">"eggs"</span>, <span class="num">2</span>];</div>
+    </div>`;
+}
+
+for (const [id, theme] of Object.entries(THEMES)) {
+  const row = document.getElementById(id);
+  for (const c of theme.colors) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    const note = document.createElement("div");
+    note.className = "note";
+    note.style.background = `linear-gradient(180deg, ${c.top}, ${c.bot})`;
+    note.innerHTML = noteHTML(theme.ink, theme.accent);
+    note.querySelector(".bar").style.background = c.bar;
+    cell.appendChild(note);
+    const label = document.createElement("div");
+    label.className = "swatch-name";
+    label.textContent = c.name;
+    cell.appendChild(label);
+    row.appendChild(cell);
+  }
+}
+</script>
+</body>
+</html>
